@@ -35,6 +35,15 @@ USER LOGIN FOR FREE: in any hosted app, link to /__talos/login?next=/ to sign vi
 
 UPDATING AN EXISTING APP: use edit_files (find/replace, with deploy: true) instead of re-sending whole files with upload_files or ship_app; it is much faster. Group related tweaks into one call.
 
+PHONE APP (native phone features): every Talos app also runs inside the Talos iPhone/Android app, full screen under a thin Talos bar (close, reload, share). No extra build or setup: deploy as usual and the app is on phones. Use standard web APIs to reach the phone's hardware; the phone asks the user's permission per app:
+- Camera and microphone, live: navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true }); record with MediaRecorder. Show the preview in <video playsinline muted autoplay>.
+- Take or pick photos/videos: <input type="file" accept="image/*,video/*" capture="environment"> (opens the phone camera or library). Upload big files in parts and store them with Talos file storage.
+- GPS: navigator.geolocation.getCurrentPosition / watchPosition with { enableHighAccuracy: true } (only while the app is open).
+- Motion and compass: DeviceMotionEvent / DeviceOrientationEvent; on iPhone call DeviceMotionEvent.requestPermission() from a tap first.
+- Share sheet: navigator.share({ title, url }). Clipboard, localStorage, IndexedDB and cookies work and persist; Talos sign-in persists.
+- Not available: background location, Bluetooth, NFC, contacts, health data, push notifications (not yet), vibration on iPhone.
+Inside the phone app navigator.userAgent contains "TalosApp/": hide your own "Install app"/"Add to Home Screen" prompts there. Design mobile-first: <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">, tap targets at least 44px, no hover-only controls, pad the bottom with env(safe-area-inset-bottom), and don't add a fixed top bar that duplicates the Talos bar. Keep navigation on the app's own address; links to other sites open in the phone's browser, and target="_blank" opens in the same view. Users can test each feature on their phone at ${config.platformUrl}/device-check.html.
+
 Builds can take 1-3 minutes. If ship_app/deploy returns status "building", call get_deployment until it's "live" or "failed". On failure, read log_tail, fix the files, and redeploy. For large projects, send files in chunks with upload_files and then call deploy. Write files as UTF-8 text; binary assets use encoding "base64". Never upload node_modules or build output.
 
 FILE STORAGE: never keep user uploads on the container's disk (it is replaced on every deploy). Server apps get TALOS_STORAGE_URL and TALOS_STORAGE_TOKEN; store files in Talos's S3 with:
