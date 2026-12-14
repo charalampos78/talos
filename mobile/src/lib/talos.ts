@@ -41,3 +41,16 @@ export function isTalosUrl(url: string): boolean {
 }
 
 export const appUrl = (slug: string) => `https://${slug}.${APPS_DOMAIN}/`;
+
+// Where a link should go from the Talos home screen (the web app):
+// the platform stays in the home view, a Talos app opens full screen, anything else goes to the browser.
+export type LinkTarget = { kind: 'platform' } | { kind: 'app'; slug: string } | { kind: 'external' };
+export function classify(url: string): LinkTarget {
+  if (/^(about:|data:|blob:)/.test(url)) return { kind: 'platform' };
+  const m = url.match(/^https:\/\/([^/:?#]+)/i);
+  if (!m) return { kind: 'external' };
+  const host = m[1].toLowerCase();
+  if (host === APPS_DOMAIN) return { kind: 'platform' };
+  if (host.endsWith(`.${APPS_DOMAIN}`)) return { kind: 'app', slug: host.slice(0, -(APPS_DOMAIN.length + 1)).split('.').pop()! };
+  return { kind: 'external' };
+}

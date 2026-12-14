@@ -28,7 +28,8 @@ export default function MiniApp() {
   const [currentUrl, setCurrentUrl] = useState(startUrl);
   const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => { if (!url) fetchApp(slug).then(setApp).catch(() => {}); }, [slug, url]);
+  // slug 'talos' = a platform page (e.g. a full-size image from the feed), not an app.
+  useEffect(() => { if (slug !== 'talos') fetchApp(slug).then(setApp).catch(() => {}); }, [slug]);
 
   // Android back button: go back inside the app first, then close it.
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function MiniApp() {
         </Pressable>
         <View style={s.barTitleBox}>
           <Image source={MARK} style={s.barMark} />
-          <Text style={s.barTitle} numberOfLines={1}>{app?.name ?? (url ? 'Device check' : slug)}</Text>
+          <Text style={s.barTitle} numberOfLines={1}>{app?.name ?? (slug === 'talos' ? 'Talos' : slug)}</Text>
         </View>
         <Pressable onPress={reload} hitSlop={12} style={s.barBtn} accessibilityLabel="Reload">
           <Text style={s.barIcon}>↻</Text>
