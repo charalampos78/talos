@@ -1,6 +1,8 @@
 // Talos web client: tiny router + views, no build step.
 import { mountConsole } from '/console.js';
 import { mountField } from '/field.js';
+// Inside the Talos phone app (its web view adds TalosApp/ to the user agent).
+if (/TalosApp\//.test(navigator.userAgent)) document.documentElement.classList.add('in-talos');
 let cleanup = null; // teardown for the current page's animation
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -76,7 +78,7 @@ window.addEventListener('popstate', render);
 
 async function render() {
   const path = location.pathname;
-  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.pathname === path));
+  document.querySelectorAll('.nav a, .dock a').forEach((a) => a.classList.toggle('active', a.pathname === path));
   for (const [re, fn] of routes) {
     const m = path.match(re);
     if (m) {
@@ -97,6 +99,14 @@ function renderNav() {
     ? `${me.is_admin ? '<a class="btn small" href="/admin" data-link>Admin</a>' : ''}<a class="btn small" href="/dashboard" data-link>My apps</a>
        <a href="/@${esc(me.username)}" data-link title="Profile">${avatar(me)}</a>`
     : `<a class="btn small" href="/login" data-link>Sign in</a><a class="btn small primary" href="/signup" data-link>Get started</a>`;
+  // Phone layout: the header's links move to a bottom dock.
+  const tab = (href, icon, label) => `<a href="${href}" data-link${location.pathname === href ? ' class="active"' : ''}>${icon}<span>${label}</span></a>`;
+  $('#dock').innerHTML = [
+    tab('/', ICON.home, 'Feed'),
+    tab('/explore', ICON.compass, 'Explore'),
+    me ? tab('/dashboard', ICON.grid, 'My apps') : tab('/connect-ai', ICON.bolt, 'Connect AI'),
+    me ? tab(`/@${esc(me.username)}`, avatar(me), 'Profile') : tab('/login', ICON.user, 'Sign in'),
+  ].join('');
 }
 
 const requireLogin = () => { if (!me) { navigate(`/login?next=${encodeURIComponent(location.pathname)}`, true); return false; } return true; };
@@ -130,6 +140,7 @@ const ICON = {
   compass: ic('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
   grid: ic('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
   bolt: ic('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+  user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
   gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
 };
 function postHtml(p) {
