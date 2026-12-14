@@ -335,7 +335,7 @@ async function explorePage() {
 }
 
 // ---------- deploy history ----------
-const DEP_SOURCE = { ai_ship: 'Shipped by AI', ai_deploy: 'Deployed by AI', ai_upload: 'Uploaded by AI', import: 'Imported from URL', web_upload: 'Uploaded on the web', redeploy: 'Redeployed from the web', api: 'REST API' };
+const DEP_SOURCE = { ai_ship: 'Shipped by AI', ai_deploy: 'Deployed by AI', ai_upload: 'Uploaded by AI', ai_edit: 'Edited by AI', import: 'Imported from URL', web_upload: 'Uploaded on the web', redeploy: 'Redeployed from the web', api: 'REST API' };
 const DEP_STATUS = { superseded: 'previous', live: 'live', failed: 'failed', building: 'building', queued: 'queued' };
 const fname = (p) => p.split('/').pop();
 const nameList = (paths, max = 3) => paths.slice(0, max).map((p) => `<code>${esc(fname(p))}</code>`).join(', ') + (paths.length > max ? ` and ${paths.length - max} more` : '');

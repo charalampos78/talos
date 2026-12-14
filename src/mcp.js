@@ -33,6 +33,8 @@ DATABASE: every app gets its own PostgreSQL database. Server apps read the conne
 
 USER LOGIN FOR FREE: in any hosted app, link to /__talos/login?next=/ to sign visitors in with their Talos account, and /__talos/logout to sign out. Server apps receive the signed-in user on every request as headers X-Talos-User-Id, X-Talos-Username, X-Talos-Display-Name (absent when signed out). Any app (static too) can fetch('/__talos/me') → {user: {...}} or {user: null}. Don't build password auth unless asked.
 
+UPDATING AN EXISTING APP: use edit_files (find/replace, with deploy: true) instead of re-sending whole files with upload_files or ship_app; it is much faster. Group related tweaks into one call.
+
 Builds can take 1-3 minutes. If ship_app/deploy returns status "building", call get_deployment until it's "live" or "failed". On failure, read log_tail, fix the files, and redeploy. For large projects, send files in chunks with upload_files and then call deploy. Write files as UTF-8 text; binary assets use encoding "base64". Never upload node_modules or build output.
 
 FILE STORAGE: never keep user uploads on the container's disk (it is replaced on every deploy). Server apps get TALOS_STORAGE_URL and TALOS_STORAGE_TOKEN; store files in Talos's S3 with:
@@ -119,9 +121,35 @@ function buildServer(user) {
       return { created, files_received: files.length, ...(await deployAndWait(app, { message: message || `Imported from ${url}`, source: 'import' })) };
     });
 
-  tool('upload_files', 'Upload files into an existing app\'s source without deploying (use for large projects, in chunks). Then call deploy.',
-    { slug: z.string(), files: z.array(fileSchema), replace: z.boolean().optional().describe('Clear existing files first (use on the first chunk only)') },
-    async ({ slug, files, replace }) => apps.writeFiles((await ownedApp(user, slug)).slug, files, { replace: !!replace }));
+  const deployMsg = z.string().max(200).optional().describe('What changed, in a few words. Shown in the app\'s deploy history; always provide it when deploying.');
+
+  tool('edit_files',
+    'FASTEST way to change an existing app: find/replace edits on its source files instead of re-sending whole files. Each old_text must occur exactly once in its file (include enough surrounding lines to be unique); edits apply in order and are all-or-nothing. Set deploy: true to build and deploy in the same call. Use read_file first if you do not have the current text.',
+    {
+      slug: z.string(),
+      edits: z.array(z.object({
+        path: z.string().describe('Relative path of an existing text file'),
+        old_text: z.string().describe('Exact text to replace; must occur exactly once in the file'),
+        new_text: z.string().describe('Replacement text (empty string deletes old_text)'),
+      })).min(1),
+      deploy: z.boolean().optional().describe('Deploy right after editing (default false)'),
+      message: deployMsg,
+    },
+    async ({ slug, edits, deploy, message }) => {
+      const app = await ownedApp(user, slug);
+      const result = await apps.editFiles(app.slug, edits);
+      if (!deploy) return result;
+      if (!result.files_changed.length) return { ...result, deployed: false, note: 'No changes, nothing to deploy' };
+      return { ...result, ...(await deployAndWait(app, { message, source: 'ai_edit' })) };
+    });
+
+  tool('upload_files', 'Upload whole files into an existing app\'s source (new files, binaries, or large projects in chunks). To change part of an existing file, use edit_files instead. Set deploy: true on the last chunk to deploy in the same call.',
+    { slug: z.string(), files: z.array(fileSchema), replace: z.boolean().optional().describe('Clear existing files first (use on the first chunk only)'), deploy: z.boolean().optional().describe('Deploy right after uploading (default false)'), message: deployMsg },
+    async ({ slug, files, replace, deploy, message }) => {
+      const app = await ownedApp(user, slug);
+      const result = await apps.writeFiles(app.slug, files, { replace: !!replace });
+      return deploy ? { ...result, ...(await deployAndWait(app, { message, source: 'ai_deploy' })) } : result;
+    });
 
   tool('deploy', 'Build and deploy the app\'s current source files.', { slug: z.string(), message: z.string().max(200).optional().describe('What changed in this deploy, in a few words (e.g. "Fix relay heats in heat sheet parser"). Shown in the app\'s deploy history; always provide it when updating an app.') },
     async ({ slug, message }) => deployAndWait(await ownedApp(user, slug), { message, source: 'ai_deploy' }));

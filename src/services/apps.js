@@ -123,6 +123,37 @@ export async function writeFiles(slug, files, { replace = false } = {}) {
   return { written: buffers.length, bytes: total };
 }
 
+// Find/replace edits on existing source files. Each old_text must occur exactly once in the
+// file as it stands when that edit is applied. All-or-nothing: if any edit fails, nothing is written.
+export async function editFiles(slug, edits) {
+  const root = sourceDir(slug);
+  if (!Array.isArray(edits) || !edits.length) throw httpError(400, 'edits must be a non-empty array of { path, old_text, new_text }');
+  const docs = new Map(); // full path -> { rel, text, original }
+  for (const [i, e] of edits.entries()) {
+    if (typeof e?.path !== 'string' || typeof e?.old_text !== 'string' || typeof e?.new_text !== 'string') throw httpError(400, `edit ${i + 1}: needs string path, old_text and new_text`);
+    const full = safePath(root, e.path);
+    if (!docs.has(full)) {
+      const buf = await fsp.readFile(full).catch(() => { throw httpError(404, `edit ${i + 1}: file not found: ${e.path}`); });
+      if (buf.subarray(0, 8000).includes(0)) throw httpError(400, `edit ${i + 1}: ${e.path} is binary; upload it with upload_files instead`);
+      const text = buf.toString('utf8');
+      docs.set(full, { rel: e.path, text, original: text });
+    }
+    const doc = docs.get(full);
+    if (!e.old_text) throw httpError(400, `edit ${i + 1}: old_text is empty`);
+    const first = doc.text.indexOf(e.old_text);
+    if (first < 0) throw httpError(409, `edit ${i + 1}: old_text not found in ${e.path}. Read the file again; it may have changed.`);
+    if (doc.text.indexOf(e.old_text, first + 1) >= 0) throw httpError(409, `edit ${i + 1}: old_text occurs more than once in ${e.path}. Include more surrounding text so it is unique.`);
+    doc.text = doc.text.slice(0, first) + e.new_text + doc.text.slice(first + e.old_text.length);
+  }
+  const changed = [];
+  for (const [full, doc] of docs) {
+    if (doc.text === doc.original) continue;
+    await fsp.writeFile(full, doc.text);
+    changed.push({ path: doc.rel, bytes: Buffer.byteLength(doc.text) });
+  }
+  return { edits_applied: edits.length, files_changed: changed };
+}
+
 export async function deleteFiles(slug, paths) {
   const root = sourceDir(slug);
   for (const p of paths) await fsp.rm(safePath(root, p), { recursive: true, force: true });
@@ -158,7 +189,7 @@ export async function readFile(slug, rel) {
 
 let buildChain = Promise.resolve(); // one build at a time: this box is small
 
-// source: what triggered it (ai_ship, ai_deploy, ai_upload, import, web_upload, redeploy, api).
+// source: what triggered it (ai_ship, ai_deploy, ai_edit, ai_upload, import, web_upload, redeploy, api).
 export async function startDeployment(app, message = null, { source = null } = {}) {
   const files = await listFiles(app.slug);
   if (!files.length) throw httpError(400, 'No files uploaded yet. Upload your project files first.');
