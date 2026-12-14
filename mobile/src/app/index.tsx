@@ -64,6 +64,8 @@ export default function Home() {
       pullToRefreshEnabled
       allowsBackForwardNavigationGestures
       allowsLinkPreview={false}
+      // Same fling and glide as Safari (the WebView otherwise stops scrolling too quickly).
+      decelerationRate="normal"
       textZoom={100}
       // iOS: draw edge to edge; the web app pads itself with env(safe-area-inset-*).
       contentInsetAdjustmentBehavior="never"

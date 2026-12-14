@@ -51,16 +51,22 @@ export function mountField(canvas) {
   const resize = () => { canvas.width = Math.ceil(innerWidth * scale); canvas.height = Math.ceil(innerHeight * scale); gl.viewport(0, 0, canvas.width, canvas.height); };
   addEventListener('resize', resize); resize();
 
+  // While the page scrolls, hold the field still so the GPU only has to composite the scroll.
+  let scrolling = false, idle = 0, queued = false;
+  const tick = () => { if (!queued && !reduced && !document.hidden && !scrolling) { queued = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', () => { scrolling = true; clearTimeout(idle); idle = setTimeout(() => { scrolling = false; tick(); }, 180); }, { passive: true });
+
   const t0 = performance.now();
   const frame = (now) => {
+    queued = false;
     mouse.x += (mouse.tx - mouse.x) * 0.03; mouse.y += (mouse.ty - mouse.y) * 0.03;
     gl.uniform2f(uR, canvas.width, canvas.height);
     gl.uniform1f(uT, reduced ? 40 : (now - t0) / 1000 + 40);
     gl.uniform2f(uM, mouse.x, mouse.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     canvas.classList.add('on');
-    if (!reduced && !document.hidden) requestAnimationFrame(frame);
+    tick();
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduced) requestAnimationFrame(frame); });
-  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', tick);
+  queued = true; requestAnimationFrame(frame);
 }

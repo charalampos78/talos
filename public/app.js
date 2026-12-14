@@ -1,6 +1,7 @@
 // Talos web client: tiny router + views, no build step.
 import { mountConsole } from '/console.js';
 import { mountField } from '/field.js';
+import { passkeysSupported, platformAuthenticator, passkeyLabel, registerPasskey, signInWithPasskey } from '/passkey.js';
 // Inside the Talos phone app (its web view adds TalosApp/ to the user agent).
 if (/TalosApp\//.test(navigator.userAgent)) document.documentElement.classList.add('in-talos');
 let cleanup = null; // teardown for the current page's animation
@@ -132,6 +133,7 @@ function appCard(a) {
 
 const ic = (d) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
+  faceid: ic('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1.3 4.4 1.3 6 0"/>'),
   heart: ic('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>'),
   chat: ic('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),
   share: ic('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),
@@ -552,6 +554,8 @@ function authPage(mode) {
   view.innerHTML = `<form class="card auth-card" id="auth">
     <h1>${mode === 'login' ? 'Welcome back' : 'Join Talos'}</h1>
     <p class="muted">${mode === 'login' ? 'Sign in to ship and share.' : 'Ship apps your AI builds. Free.'}</p>
+    ${mode === 'login' && passkeysSupported() ? `<button type="button" class="btn primary passkey-btn" id="pk">${ICON.faceid}Sign in with ${esc(passkeyLabel())}</button>
+      <div class="or"><span>or use your password</span></div>` : ''}
     ${mode === 'signup' ? `<label>Email</label><input name="email" type="email" required autocomplete="email">
       <label>Username</label><input name="username" required pattern="[a-z0-9_]{3,24}" title="3-24 lowercase letters, numbers, underscores" autocomplete="username">
       <label>Display name</label><input name="display_name" autocomplete="name">`
@@ -560,15 +564,40 @@ function authPage(mode) {
     <button class="btn primary">${mode === 'login' ? 'Sign in' : 'Create account'}</button>
     <div class="error" id="err"></div>
     <p class="small muted" style="text-align:center;margin-top:16px">${mode === 'login' ? `New here? <a href="/signup${qs}" data-link>Create an account</a>` : `Have an account? <a href="/login${qs}" data-link>Sign in</a>`}</p></form>`;
+  const finish = async (r, viaPasskey) => {
+    me = (await api('/me')).user || r.user; renderNav();
+    // OAuth / app sign-in flows are server-rendered pages: do a full navigation
+    if (/^\/(oauth|connect)/.test(dest)) { location.href = dest; return; }
+    navigate(dest);
+    if (!viaPasskey) offerPasskey();
+  };
   $('#auth').onsubmit = async (e) => {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.target));
-    try {
-      const r = await api(`/auth/${mode}`, { method: 'POST', body });
-      me = (await api('/me')).user || r.user; renderNav();
-      // OAuth / app sign-in flows are server-rendered pages: do a full navigation
-      if (/^\/(oauth|connect)/.test(dest)) location.href = dest; else navigate(dest);
-    } catch (err) { $('#err').textContent = err.message; }
+    try { await finish(await api(`/auth/${mode}`, { method: 'POST', body }), false); } catch (err) { $('#err').textContent = err.message; }
+  };
+  $('#pk')?.addEventListener('click', async () => {
+    $('#err').textContent = '';
+    try { const r = await signInWithPasskey(); if (r) await finish(r, true); } catch (err) { $('#err').textContent = err.message; }
+  });
+}
+
+// After a password sign-in on a phone or laptop with Face ID / Touch ID, offer it once per device.
+// (The browser only shows the passkey prompt from a tap, so this is a sheet with a button.)
+async function offerPasskey() {
+  const KEY = 'talos.passkey.offered';
+  if (localStorage.getItem(KEY) || !(await platformAuthenticator())) return;
+  localStorage.setItem(KEY, '1');
+  const label = passkeyLabel();
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet card';
+  sheet.innerHTML = `<div class="sheet-icon">${ICON.faceid}</div><h3>Sign in with ${esc(label)}?</h3>
+    <p class="small muted">Next time, skip the password: just look at your phone.</p>
+    <div class="row"><button class="btn" data-no>Not now</button><button class="btn primary" data-yes>Turn on ${esc(label)}</button></div>`;
+  document.body.append(sheet);
+  sheet.querySelector('[data-no]').onclick = () => sheet.remove();
+  sheet.querySelector('[data-yes]').onclick = async () => {
+    try { if (await registerPasskey()) { sheet.remove(); toast(`${label} sign-in is on`); } } catch (err) { sheet.remove(); toast(err.message); }
   };
 }
 
@@ -726,6 +755,7 @@ function settingsPage() {
     <p class="muted small" style="margin:14px 0 8px">Or pick a bot</p>
     <div class="bot-grid" id="bots"></div>
     <button class="btn primary">Save</button>
+    <div id="pks"></div>
     <button type="button" class="btn" id="logout" style="width:100%;justify-content:center;margin-top:10px">Sign out</button></form>`;
   $('#prof').onsubmit = async (e) => {
     e.preventDefault();
@@ -745,13 +775,32 @@ function settingsPage() {
       me = { ...me, ...(await api('/me', { method: 'PATCH', body: { avatar_upload_id: up.id } })).user }; renderNav(); settingsPage(); toast('Photo updated');
     } catch (err) { toast(err.message); }
   };
+  renderPasskeys();
   $('#logout').onclick = async () => { await api('/auth/logout', { method: 'POST' }); me = null; renderNav(); navigate('/'); };
+}
+
+// Settings: the passkeys (Face ID etc.) that can sign in to this account.
+async function renderPasskeys() {
+  const box = $('#pks'); if (!box || !passkeysSupported()) return;
+  const { passkeys } = await api('/auth/passkeys');
+  const label = passkeyLabel();
+  box.innerHTML = `<h3 style="margin:24px 0 8px">Sign-in with ${esc(label)}</h3>
+    ${passkeys.length ? passkeys.map((k) => `<div class="pk-row">${ICON.faceid}<span><b>${esc(k.name || 'Passkey')}</b><span class="muted small"> · added ${ago(k.created_at)}${k.last_used_at ? ` · used ${ago(k.last_used_at)}` : ''}</span></span><button type="button" class="btn small" data-rm="${esc(k.id)}">Remove</button></div>`).join('')
+      : `<p class="small muted">Sign in without your password, using ${esc(label)}.</p>`}
+    <button type="button" class="btn" id="pkadd" style="width:100%;justify-content:center;margin-top:8px">${ICON.faceid}Turn on ${esc(label)} on this device</button>`;
+  $('#pkadd').onclick = async () => { try { if (await registerPasskey()) { toast(`${label} sign-in is on`); renderPasskeys(); } } catch (err) { toast(err.message); } };
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    if (!confirm('Remove this passkey? That device will need your password to sign in.')) return;
+    try { await api(`/auth/passkeys/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE' }); renderPasskeys(); } catch (err) { toast(err.message); }
+  };
 }
 
 // ---------- boot ----------
 mountField($('#field'));
 // Holographic sheen: panels catch light where the pointer is.
 document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return; // touches would restyle cards on every scroll frame
   const el = e.target.closest?.('.card, .app-card, .steps li, .console');
   if (!el) return;
   const r = el.getBoundingClientRect();

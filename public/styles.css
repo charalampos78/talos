@@ -403,3 +403,38 @@ hr { border: 0; border-top: 1px solid var(--edge); margin: 26px 0; }
 /* In the phone app there is no browser chrome: no tap flash, no long-press callouts on UI. */
 .in-talos { -webkit-tap-highlight-color: transparent; }
 .in-talos .top, .in-talos .dock { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- phones: smooth scrolling ----------
+   Every glass card re-blurred the animated light field on each scroll frame, and the spinning
+   spectrum edges repainted constantly. On touch screens cards get a denser tint instead of a live
+   blur (it looks the same over the dark field), and spectrum edges hold still. Only the fixed
+   header and dock keep real blur. */
+@media (hover: none) and (pointer: coarse) {
+  .card, .console, .steps li, .status-band, .tabs, .app-card, body.plain .consent, .empty, .toast, .launch-tile {
+    backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .card, .app-card, .status-band, .launch-tile, body.plain .consent { background: rgba(14, 17, 34, .86); }
+  .console { background: rgba(6, 8, 20, .92); }
+  .steps li { background: rgba(14, 18, 38, .8); }
+  .empty, .tabs { background: rgba(4, 5, 14, .7); }
+  .mark, .hud::before, .post:has(.badge.launch)::before, .btn.primary::before { animation: none; }
+  .btn.primary::before { filter: none; opacity: .35; }
+  #view.enter { animation-name: materialize-lite; }
+  @keyframes materialize-lite { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* ---------- passkeys (Face ID / Touch ID) ---------- */
+.passkey-btn { width: 100%; justify-content: center; gap: 10px; margin: 6px 0 4px; }
+.passkey-btn .ic, .sheet-icon .ic, .pk-row .ic { width: 20px; height: 20px; }
+.or { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; color: var(--dim); font-size: .8rem; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--edge); }
+.sheet { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; text-align: center;
+  background: rgba(14, 17, 34, .96); border-color: var(--edge-hi); box-shadow: 0 20px 60px -10px rgba(0,0,0,.9), 0 0 40px -14px rgba(155,123,255,.7); animation: rise-sheet .35s var(--ease); }
+@media (min-width: 761px) { .sheet { bottom: 28px; } }
+@keyframes rise-sheet { from { opacity: 0; transform: translateY(16px); } }
+.sheet h3 { margin: 8px 0 6px; }
+.sheet .row { justify-content: center; gap: 10px; margin-top: 14px; }
+.sheet-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: var(--cyan); background: rgba(92,242,255,.08); border: 1px solid rgba(92,242,255,.25); }
+.sheet-icon .ic { width: 26px; height: 26px; }
+.pk-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--edge); }
+.pk-row > span { flex: 1; min-width: 0; }
+.pk-row .ic { color: var(--cyan); flex: none; }
