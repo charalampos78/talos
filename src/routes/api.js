@@ -152,7 +152,7 @@ r.patch('/apps/:slug', requireUser, h(async (req, res) => {
   const owned = await ownedApp(req.user, req.params.slug);
   if (req.body?.icon_upload_id) {
     const icon = await claimOwned(req.user.id, req.body.icon_upload_id, 'app_icon', { appId: owned.id });
-    await q('UPDATE apps SET icon_upload_id=$1 WHERE id=$2', [icon.id, owned.id]);
+    await q('UPDATE apps SET icon_upload_id=$1, icon_auto=false WHERE id=$2', [icon.id, owned.id]);
   }
   const a = await apps.updateApp(await ownedApp(req.user, req.params.slug), req.body || {});
   res.json({ app: social.publicApp(a, req.user) });

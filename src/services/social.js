@@ -63,7 +63,7 @@ export async function toggleStar(app, user, on) {
 
 const POST_SELECT = `
   SELECT p.*, u.username, u.display_name, u.avatar_url,
-    a.slug AS app_slug, a.custom_domain AS app_custom_domain, a.name AS app_name, a.icon AS app_icon, a.tagline AS app_tagline, a.visibility AS app_visibility,
+    a.slug AS app_slug, a.custom_domain AS app_custom_domain, a.name AS app_name, a.icon AS app_icon, a.icon_upload_id AS app_icon_upload_id, a.tagline AS app_tagline, a.visibility AS app_visibility,
     (SELECT count(*) FROM post_likes l WHERE l.post_id=p.id)::int AS like_count,
     (SELECT count(*) FROM comments c WHERE c.post_id=p.id)::int AS comment_count,
     EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked,
@@ -74,7 +74,7 @@ export function shapePost(p) {
   return {
     id: p.id, kind: p.kind, body: p.body, created_at: p.created_at,
     author: { username: p.username, display_name: p.display_name, avatar_url: p.avatar_url },
-    app: p.app_slug && p.app_visibility !== 'private' ? { slug: p.app_slug, name: p.app_name, icon: p.app_icon, tagline: p.app_tagline, url: config.appUrl({ slug: p.app_slug, custom_domain: p.app_custom_domain }) } : null,
+    app: p.app_slug && p.app_visibility !== 'private' ? { slug: p.app_slug, name: p.app_name, icon: p.app_icon, icon_url: fileUrl(p.app_icon_upload_id), tagline: p.app_tagline, url: config.appUrl({ slug: p.app_slug, custom_domain: p.app_custom_domain }) } : null,
     images: (p.image_ids || []).map((id) => ({ id, url: fileUrl(id) })),
     like_count: p.like_count, comment_count: p.comment_count, liked: p.liked,
   };

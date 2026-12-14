@@ -12,6 +12,7 @@ import { syncNginx } from './nginx.js';
 import { ensureAppNetwork, removeAppNetwork, netName } from './isolation.js';
 import { store, storageEnabled } from './storage.js';
 import { removeAllForApp } from '../routes/files.js';
+import { refreshAutoIcon } from './appIcon.js';
 import * as tar from 'tar';
 
 const RESERVED = new Set(['www', 'api', 'app', 'apps', 'admin', 'talos', 'mail', 'mcp', 'static', 'cdn', 'auth', 'login', 'oauth', 'docs', 'status', 'blog', 'help', 'support', 'dev', 'staging', 'ns1', 'ns2', 'smtp', 'ftp']);
@@ -341,6 +342,8 @@ async function runDeployment(appId, depId) {
     await q(`INSERT INTO posts (author_id, app_id, kind, body)
              SELECT a.owner_id, a.id, 'launch', 'Just shipped ' || a.name || CASE WHEN a.tagline <> '' THEN ' — ' || a.tagline ELSE '' END || ' 🚀'
              FROM apps a WHERE a.id=$1 AND a.visibility='public' AND NOT EXISTS (SELECT 1 FROM posts WHERE app_id=a.id AND kind='launch')`, [app.id]);
+    // Pick up the icon the app declares for itself (manifest / apple-touch-icon); runs after the deploy, never blocks it.
+    refreshAutoIcon(app.id).then((r) => r.updated && console.log(`[icon] ${app.slug}: ${r.updated}`)).catch((e) => console.warn(`[icon] ${app.slug}: ${e.message}`));
   } catch (e) {
     append(`\n✖ ${e.message}\n`);
     await q(`UPDATE deployments SET status='failed', finished_at=now() WHERE id=$1`, [depId]);

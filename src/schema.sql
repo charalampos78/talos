@@ -161,6 +161,8 @@ CREATE INDEX IF NOT EXISTS uploads_post_idx ON uploads(post_id);
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_upload_id UUID;
 ALTER TABLE apps ADD COLUMN IF NOT EXISTS icon_upload_id UUID;
+-- true when icon_upload_id was taken from the app's own manifest/apple-touch-icon; a hand-uploaded icon sets it false and is never replaced
+ALTER TABLE apps ADD COLUMN IF NOT EXISTS icon_auto BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE apps ADD COLUMN IF NOT EXISTS storage_token TEXT;
 ALTER TABLE deployments ADD COLUMN IF NOT EXISTS source_upload_id UUID;
 ALTER TABLE uploads ADD COLUMN IF NOT EXISTS purged_at TIMESTAMPTZ;
