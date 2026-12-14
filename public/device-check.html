@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talos device check</title>
+<style>
+  :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+  body { margin: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-width: 560px; margin-inline: auto; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  p.meta { font-size: 12px; opacity: .65; word-break: break-all; margin: 0 0 16px; }
+  .check { border: 1px solid #8884; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .head b { flex: 1; }
+  button, label.btn { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 7px 14px; background: #111; color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { button, label.btn { background: #eee; color: #111; } }
+  .st { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
+  .ok { color: #1a8a3a; } .bad { color: #c0392b; } .na { opacity: .6; }
+  video, img { width: 100%; border-radius: 8px; margin-top: 8px; background: #000; display: none; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<h1>Device check</h1>
+<p class="meta" id="ua"></p>
+
+<div class="check" id="camera"><div class="head"><b>Camera + mic (live)</b><button>Test</button></div><div class="st na">getUserMedia</div><video playsinline webkit-playsinline muted autoplay></video></div>
+<div class="check" id="record"><div class="head"><b>Record video (5s)</b><button>Test</button></div><div class="st na">MediaRecorder, like SwimAi's in-app recorder</div><video playsinline webkit-playsinline controls></video></div>
+<div class="check" id="photo"><div class="head"><b>Take or pick photo/video</b><label class="btn">Test<input type="file" accept="image/*,video/*" capture="environment"></label></div><div class="st na">&lt;input type=file capture&gt;, like SwimAi's video upload</div><img alt=""></div>
+<div class="check" id="gps"><div class="head"><b>GPS location</b><button>Test</button></div><div class="st na">navigator.geolocation</div></div>
+<div class="check" id="motion"><div class="head"><b>Motion sensors</b><button>Test</button></div><div class="st na">DeviceMotionEvent</div></div>
+<div class="check" id="share"><div class="head"><b>Share sheet</b><button>Test</button></div><div class="st na">navigator.share</div></div>
+<div class="check" id="storage"><div class="head"><b>Storage survives restart</b><button>Test</button></div><div class="st na">localStorage + cookie</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const set = (id, cls, text) => { const el = $(id).querySelector('.st'); el.className = 'st ' + cls; el.textContent = text; };
+const err = (e) => (e && (e.name ? e.name + ': ' : '') + (e.message || e)) || 'failed';
+$('ua').textContent = (/TalosApp\//.test(navigator.userAgent) ? 'Inside the Talos app · ' : 'In a browser · ') + navigator.userAgent;
+
+let stream;
+$('camera').querySelector('button').onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+    const v = $('camera').querySelector('video'); v.srcObject = stream; v.style.display = 'block';
+    const t = stream.getVideoTracks()[0].getSettings();
+    set('camera', 'ok', `✓ Camera ${t.width}×${t.height}, ${stream.getAudioTracks().length ? 'mic on' : 'no mic'}`);
+  } catch (e) { set('camera', 'bad', '✗ ' + err(e)); }
+};
+
+$('record').querySelector('button').onclick = async () => {
+  if (!window.MediaRecorder) return set('record', 'bad', '✗ MediaRecorder not available');
+  try {
+    const s = stream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+    const rec = new MediaRecorder(s); const parts = [];
+    rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    rec.onstop = () => {
+      const blob = new Blob(parts, { type: rec.mimeType });
+      const v = $('record').querySelector('video'); v.src = URL.createObjectURL(blob); v.style.display = 'block';
+      set('record', 'ok', `✓ Recorded ${(blob.size / 1024).toFixed(0)} KB (${rec.mimeType || 'unknown type'})`);
+    };
+    rec.start(); set('record', 'na', 'Recording… 5s');
+    setTimeout(() => rec.stop(), 5000);
+  } catch (e) { set('record', 'bad', '✗ ' + err(e)); }
+};
+
+$('photo').querySelector('input').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return set('photo', 'na', 'Cancelled');
+  if (f.type.startsWith('image/')) { const img = $('photo').querySelector('img'); img.src = URL.createObjectURL(f); img.style.display = 'block'; }
+  set('photo', 'ok', `✓ Got ${f.name || 'file'} · ${f.type || '?'} · ${(f.size / 1024 / 1024).toFixed(1)} MB`);
+};
+
+$('gps').querySelector('button').onclick = () => {
+  if (!navigator.geolocation) return set('gps', 'bad', '✗ Not available');
+  set('gps', 'na', 'Locating…');
+  navigator.geolocation.getCurrentPosition(
+    (p) => set('gps', 'ok', `✓ ${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)} (±${Math.round(p.coords.accuracy)} m)`),
+    (e) => set('gps', 'bad', '✗ ' + (e.message || 'code ' + e.code)),
+    { enableHighAccuracy: true, timeout: 20000 });
+};
+
+$('motion').querySelector('button').onclick = async () => {
+  try {
+    if (typeof DeviceMotionEvent?.requestPermission === 'function') {
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== 'granted') return set('motion', 'bad', '✗ Permission ' + r);
+    }
+    let got = false;
+    const on = (e) => { got = true; const a = e.accelerationIncludingGravity || {}; set('motion', 'ok', `✓ x ${(a.x ?? 0).toFixed(1)} y ${(a.y ?? 0).toFixed(1)} z ${(a.z ?? 0).toFixed(1)}`); };
+    window.addEventListener('devicemotion', on);
+    setTimeout(() => { window.removeEventListener('devicemotion', on); if (!got) set('motion', 'bad', '✗ No motion events in 3s'); }, 3000);
+  } catch (e) { set('motion', 'bad', '✗ ' + err(e)); }
+};
+
+$('share').querySelector('button').onclick = async () => {
+  if (!navigator.share) return set('share', 'bad', '✗ navigator.share not available');
+  try { await navigator.share({ title: 'Talos', url: location.href }); set('share', 'ok', '✓ Shared'); }
+  catch (e) { set('share', e.name === 'AbortError' ? 'ok' : 'bad', e.name === 'AbortError' ? '✓ Sheet opened (cancelled)' : '✗ ' + err(e)); }
+};
+
+$('storage').querySelector('button').onclick = () => {
+  const prev = localStorage.getItem('talos-check');
+  const now = new Date().toLocaleString();
+  localStorage.setItem('talos-check', now);
+  document.cookie = 'talos_check=' + encodeURIComponent(now) + '; max-age=31536000; path=/; secure; samesite=lax';
+  set('storage', prev ? 'ok' : 'na', prev ? `✓ Kept from last time: ${prev}` : 'Saved. Close the Talos app fully, reopen this page and tap Test again.');
+};
+</script>
+</body>
+</html>

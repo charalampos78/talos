@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Talos",
+    "slug": "talos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "net.buzee.talos",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Talos apps can use the camera when you allow it, for example to record a swim in SwimAi.",
+        "NSMicrophoneUsageDescription": "Talos apps can record sound with video when you allow it.",
+        "NSLocationWhenInUseUsageDescription": "Talos apps can use your location while you use them, when you allow it.",
+        "NSPhotoLibraryUsageDescription": "Talos apps can upload photos and videos you choose."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "net.buzee.talos",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "talos",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3beb2c9c-e3e5-47ba-a721-6b90f0807ba5"
+      }
+    },
+    "owner": "charalampos78",
+    "updates": {
+      "url": "https://u.expo.dev/3beb2c9c-e3e5-47ba-a721-6b90f0807ba5"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    }
+  }
+}
