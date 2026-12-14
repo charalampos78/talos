@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tip & Bill Splitter</title><meta name="description" content="Work out the tip and split the bill between friends in seconds."><meta name="theme-color" content="#16a34a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>">
+<style>:root{--bg:#f5f6fa;--card:#fff;--text:#151722;--dim:#686e84;--line:#e4e6ee;--soft:#eef0f6;--accent:#16a34a;--ink:#fff;--r:18px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e15;--card:#151823;--text:#eef0f7;--dim:#9298ad;--line:#252938;--soft:#1c2030}}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 6px 18px -6px var(--accent)}
+h1{font-size:1.3rem;margin:0;line-height:1.2}.sub{color:var(--dim);font-size:.9rem;margin:2px 0 0}
+main{width:100%;max-width:440px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:.82rem;color:var(--dim);display:block;margin:0 0 6px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.muted{color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font-weight:500;padding:9px}.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:auto;padding-top:36px;font-size:.78rem;color:var(--dim)}footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.amt{font-size:1.8rem;font-weight:600}.tips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tips button{padding:10px 0}.tips button.on{background:var(--accent);color:#fff;border-color:transparent}
+.f{display:grid;gap:16px}.ppl{display:flex;align-items:center;gap:12px}.ppl button{width:46px;height:46px;padding:0;border-radius:50%;font-size:1.3rem}.ppl output{font-size:1.4rem;font-weight:600;min-width:2ch;text-align:center}
+.res{margin-top:16px;background:var(--accent);color:#fff;border:0}.res .line{display:flex;justify-content:space-between;padding:6px 0;opacity:.9}.res .each{font-size:2.4rem;font-weight:700;line-height:1.1}
+.ck{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:.95rem}.ck input{width:20px;height:20px;accent-color:var(--accent)}</style></head>
+<body><header class="top"><div class="logo" aria-hidden="true">🧾</div><div><h1>Tip & Bill Splitter</h1><p class="sub">Work out the tip and split the bill between friends in seconds.</p></div></header>
+<main><div class="card f"><div><label for="bill">Bill amount</label><input id="bill" class="amt" inputmode="decimal" placeholder="0.00"></div>
+<div><label>Tip</label><div class="tips" id="tips"><button data-p="0">0%</button><button data-p="10">10%</button><button data-p="15">15%</button><button data-p="18" class="on">18%</button><button data-p="20">20%</button></div><input id="custom" inputmode="decimal" placeholder="Custom tip %" style="margin-top:8px"></div>
+<div><label>People</label><div class="ppl"><button id="minus" aria-label="Fewer people">−</button><output id="n">2</output><button id="plus" aria-label="More people">+</button></div></div>
+<label class="ck"><input type="checkbox" id="round">Round each share up</label></div>
+<div class="card res" aria-live="polite"><div style="opacity:.85">Each person pays</div><div class="each" id="each">0.00</div><div style="margin-top:12px"><div class="line"><span>Tip</span><b id="tip">0.00</b></div><div class="line"><span>Total</span><b id="tot">0.00</b></div></div></div></main>
+<footer>Made with AI · shipped on <a href="https://talos.buzee.net" target="_blank" rel="noopener">Talos</a></footer>
+<script>function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+
+const $=id=>document.getElementById(id);let pct=18,n=2;const money=v=>v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(){const b=parseFloat(($('bill').value||'0').replace(',','.'))||0;const c=parseFloat($('custom').value);const p=isNaN(c)?pct:c;const tip=b*p/100,tot=b+tip;let each=tot/n;if($('round').checked)each=Math.ceil(each);
+ $('tip').textContent=money(tip);$('tot').textContent=money($('round').checked?each*n:tot);$('each').textContent=money(each);$('n').textContent=n}
+$('tips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pct=+b.dataset.p;$('custom').value='';document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',x===b));calc()};
+$('custom').oninput=()=>{document.querySelectorAll('#tips button').forEach(x=>x.classList.toggle('on',false));calc()};
+$('minus').onclick=()=>{n=Math.max(1,n-1);calc()};$('plus').onclick=()=>{n=Math.min(100,n+1);calc()};['bill','round'].forEach(id=>$(id).addEventListener('input',calc));calc();</script></body></html>

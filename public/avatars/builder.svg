@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>Builder</title>
+<rect width="128" height="128" fill="#d5e0ff"/>
+<path d="M28 130v-20q0-14 14-14h44q14 0 14 14v20z" fill="#ff8a2a" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 98v32M88 98v32" stroke="#e6f0ff" stroke-width="5"/><path d="M30 116h68" stroke="#e6f0ff" stroke-width="4"/>
+<rect x="57" y="88" width="14" height="10" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="23" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="40" width="68" height="52" rx="16" fill="#e3e9f7" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="49" width="52" height="34" rx="10" fill="#0d1230"/>
+<path d="M45 63h12M71 63h12" stroke="#5cf2ff" stroke-width="4" stroke-linecap="round"/><path d="M57 74q7 6 14 0" fill="none" stroke="#5cf2ff" stroke-width="3" stroke-linecap="round"/><path d="M93 52q4 6 0 9q-4-3 0-9z" fill="#7fd7ff"/><path d="M34 44a30 24 0 0 1 60 0z" fill="#ffd23f" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 44h76v6H26z" fill="#ffd23f" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 20v24" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>

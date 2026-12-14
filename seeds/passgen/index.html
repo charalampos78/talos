@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Generator</title><meta name="description" content="Strong, random passwords and passphrases, generated on your device."><meta name="theme-color" content="#e5484d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+<style>:root{--bg:#f5f6fa;--card:#fff;--text:#151722;--dim:#686e84;--line:#e4e6ee;--soft:#eef0f6;--accent:#e5484d;--ink:#fff;--r:18px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e15;--card:#151823;--text:#eef0f7;--dim:#9298ad;--line:#252938;--soft:#1c2030}}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px}
+.top{width:100%;max-width:480px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 6px 18px -6px var(--accent)}
+h1{font-size:1.3rem;margin:0;line-height:1.2}.sub{color:var(--dim);font-size:.9rem;margin:2px 0 0}
+main{width:100%;max-width:480px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:.82rem;color:var(--dim);display:block;margin:0 0 6px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.muted{color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font-weight:500;padding:9px}.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:auto;padding-top:36px;font-size:.78rem;color:var(--dim)}footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pw{font:600 1.35rem ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;padding:18px;border-radius:14px;background:var(--soft);min-height:72px;display:flex;align-items:center;letter-spacing:.02em}
+.meter{height:8px;border-radius:99px;background:var(--soft);margin:14px 0 6px;overflow:hidden}.meter i{display:block;height:100%;width:0;border-radius:inherit;transition:width .3s,background .3s}
+.opts{display:grid;gap:12px;margin-top:18px}.ck{display:flex;align-items:center;gap:10px;font-size:.98rem;color:var(--text);margin:0}.ck input{width:20px;height:20px;accent-color:var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent)}.btns{display:flex;gap:10px;margin-top:16px}.btns button{flex:1}</style></head>
+<body><header class="top"><div class="logo" aria-hidden="true">🔐</div><div><h1>Password Generator</h1><p class="sub">Strong, random passwords and passphrases, generated on your device.</p></div></header>
+<main><div class="tabs"><button class="on" data-m="pw">Password</button><button data-m="pp">Passphrase</button></div>
+<div class="card"><div class="pw" id="out" aria-live="polite"></div><div class="meter"><i id="bar"></i></div><div class="row"><small id="str" class="muted"></small></div>
+<div class="btns"><button class="primary" id="copy">Copy</button><button id="regen">Generate new</button></div>
+<div class="opts" id="pwo"><div><label for="len">Length: <b id="lv">20</b></label><input type="range" id="len" min="8" max="64" value="20"></div>
+<label class="ck"><input type="checkbox" id="up" checked>Uppercase (A-Z)</label><label class="ck"><input type="checkbox" id="lo" checked>Lowercase (a-z)</label>
+<label class="ck"><input type="checkbox" id="nu" checked>Numbers (0-9)</label><label class="ck"><input type="checkbox" id="sy" checked>Symbols (!@#$…)</label><label class="ck"><input type="checkbox" id="am">Avoid look-alikes (0 O l 1 I)</label></div>
+<div class="opts" id="ppo" hidden><div><label for="wn">Words: <b id="wv">5</b></label><input type="range" id="wn" min="3" max="10" value="5"></div><div><label for="sep">Separator</label><select id="sep"><option value="-">Hyphen (-)</option><option value=" ">Space</option><option value=".">Dot (.)</option><option value="_">Underscore (_)</option></select></div><label class="ck"><input type="checkbox" id="cap" checked>Capitalize words</label><label class="ck"><input type="checkbox" id="num" checked>Add a number</label></div></div></main>
+<footer>Made with AI · shipped on <a href="https://talos.buzee.net" target="_blank" rel="noopener">Talos</a></footer>
+<script>function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+
+const $=id=>document.getElementById(id);let mode='pw';
+const W='able acid aged also area army away baby back ball band bank base bath bear beat bell belt best bird blow blue boat body bold bone book boot born boss both bowl bulk burn bush busy cafe cake calm came camp card care cart case cash cast cell chat chef chip city clay clip club coal coat code coin cold cook cool copy core corn cost crew crop cube cute dark data dawn deal deck deep deer desk dial dice diet disk dock dome door dose dove down draw drum duck dune dust duty each east easy echo edge epic even exit face fact fair fall farm fast fern film fine fire fish five flag flat flow folk food foot fork form fort four free frog fuel full fund gain game gate gear gift glad glow goal gold golf good gown grab gray grid grin grip gulf hair half hall hand harp hawk heat herb hero hill hint hive hold home hood hook hope horn host hour huge hunt idea inch iron isle item jade jazz jean jump june jury keen kelp kept kick kind king kite knee knot lace lady lake lamp land lane last lava lawn lead leaf lens life lift lime line link lion list loaf loft logo long loop lord loud love luck lung mail main mall malt many maps mark mask mast maze meal meat melt menu mild milk mill mind mint mist moat mode mole moon moss moth move much mule muse nail name navy neat neck nest news next nice nine node noon nose note oath oboe odor once onyx open oval oven owl pace pack page palm park part pass past path peak pear pine pink pipe plan play plot plum poem poet pole pond pony pool port pose post pour pump pure quiz race raft rail rain ramp rare raven read reef rice rich ride ring ripe rise road robe rock roof room root rope rose ruby rule rush safe sage sail salt sand save seal seat seed ship shoe shop show silk sing site size skin slow snow soap sock sofa soft soil song soup spin star stem step stew suit sun surf swan tail tale talk tank tape task team tent test tide tile time tiny toad tone tool tour town tree trip tuba tube tune twin unit vase vast veil vent verb vine visa void volt vote wade wage wall wand warm wave weed well west whip wide wild wind wine wing wise wolf wood wool word work yard yarn year yoga zero zinc zone'.split(' ');
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+function gen(){let pw,bits;if(mode==='pw'){const am=$('am').checked;const strip=s=>am?s.replace(/[0Ol1I|`'"]/g,''):s;
+ const sets=[['up','ABCDEFGHIJKLMNOPQRSTUVWXYZ'],['lo','abcdefghijklmnopqrstuvwxyz'],['nu','0123456789'],['sy','!@#$%^&*()-_=+[]{};:,.<>?/~']].filter(([id])=>$(id).checked).map(([,s])=>strip(s));
+ if(!sets.length){$('lo').checked=true;return gen()}const all=sets.join(''),len=+$('len').value;let c=sets.map(s=>s[rnd(s.length)]);while(c.length<len)c.push(all[rnd(all.length)]);
+ for(let i=c.length-1;i>0;i--){const j=rnd(i+1);[c[i],c[j]]=[c[j],c[i]]}pw=c.join('');bits=len*Math.log2(all.length)}
+ else{const n=+$('wn').value;let w=Array.from({length:n},()=>W[rnd(W.length)]);if($('cap').checked)w=w.map(x=>x[0].toUpperCase()+x.slice(1));if($('num').checked)w[rnd(n)]+=rnd(100);pw=w.join($('sep').value);bits=n*Math.log2(W.length)+($('num').checked?6.6:0)}
+ $('out').textContent=pw;const pct=Math.min(100,bits/1.28);const [lab,col]=bits<40?['Weak','#e5484d']:bits<60?['Fair','#f5a524']:bits<80?['Strong','#30a46c']:['Very strong','#12b886'];
+ const yrs=2**bits/1e10/2/31557600;const t=yrs<1/365?'less than a day':yrs<1?'months':yrs<1e3?Math.round(yrs)+' years':yrs<1e6?'thousands of years':'millions of years or more';
+ $('bar').style.width=pct+'%';$('bar').style.background=col;$('str').textContent=`${lab} · about ${Math.round(bits)} bits · ${t} to crack at 10 billion guesses/sec`}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pwo').hidden=mode!=='pw';$('ppo').hidden=mode!=='pp';gen()};
+document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',()=>{$('lv').textContent=$('len').value;$('wv').textContent=$('wn').value;gen()}));
+$('regen').onclick=gen;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);toast('Copied')}catch{toast('Select the password and copy it')}};gen();</script></body></html>

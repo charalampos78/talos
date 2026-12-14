@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes</title><meta name="description" content="Quick notes that save as you type, with search and export."><meta name="theme-color" content="#f5b700">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
+<style>:root{--bg:#f5f6fa;--card:#fff;--text:#151722;--dim:#686e84;--line:#e4e6ee;--soft:#eef0f6;--accent:#f5b700;--ink:#fff;--r:18px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e15;--card:#151823;--text:#eef0f7;--dim:#9298ad;--line:#252938;--soft:#1c2030}}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px}
+.top{width:100%;max-width:860px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 6px 18px -6px var(--accent)}
+h1{font-size:1.3rem;margin:0;line-height:1.2}.sub{color:var(--dim);font-size:.9rem;margin:2px 0 0}
+main{width:100%;max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:.82rem;color:var(--dim);display:block;margin:0 0 6px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.muted{color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font-weight:500;padding:9px}.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:auto;padding-top:36px;font-size:.78rem;color:var(--dim)}footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{display:grid;grid-template-columns:260px 1fr;gap:16px;min-height:60vh}.side{display:flex;flex-direction:column;gap:10px;padding:14px}
+.list{overflow:auto;max-height:60vh;display:flex;flex-direction:column;gap:4px}.n{text-align:left;border:0;background:none;padding:10px 12px;border-radius:12px;width:100%}
+.n.on{background:color-mix(in srgb,var(--accent) 22%,var(--card))}.n b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n small{color:var(--dim)}
+.ed{display:flex;flex-direction:column;padding:0;overflow:hidden}.ed .tb{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+.ed .tb button{padding:6px 10px;font-size:.85rem}#title{border:0;background:none;font-size:1.4rem;font-weight:700;padding:16px 20px 4px}
+#body{flex:1;border:0;background:none;resize:none;padding:8px 20px 20px;min-height:46vh;line-height:1.65}#title:focus,#body:focus{outline:none}
+.empty{display:grid;place-items:center;color:var(--dim);min-height:40vh}
+@media (max-width:700px){.wrap{grid-template-columns:1fr}.list{max-height:30vh}}</style></head>
+<body><header class="top"><div class="logo" aria-hidden="true">📝</div><div><h1>Notes</h1><p class="sub">Quick notes that save as you type, with search and export.</p></div></header>
+<main><div class="wrap"><aside class="card side"><button class="primary" id="newn">+ New note</button><input id="q" placeholder="Search notes" aria-label="Search notes"><div class="list" id="list"></div></aside>
+<section class="card ed" id="ed"><div class="tb"><span class="muted" id="saved" style="font-size:.82rem">Saved</span><span class="grow"></span><button id="pin">Pin</button><button id="dl">Download</button><button id="del">Delete</button></div>
+<input id="title" placeholder="Title" aria-label="Title" maxlength="200"><textarea id="body" placeholder="Start writing…" aria-label="Note"></textarea></section></div></main>
+<footer>Made with AI · shipped on <a href="https://talos.buzee.net" target="_blank" rel="noopener">Talos</a></footer>
+<script>function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+
+const $=id=>document.getElementById(id);let notes=JSON.parse(localStorage.getItem('notes.v1')||'[]'),cur=null,saveT;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store=()=>localStorage.setItem('notes.v1',JSON.stringify(notes));
+const when=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
+function list(){const q=$('q').value.toLowerCase();const s=notes.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).sort((a,b)=>(b.pin-a.pin)||(b.at-a.at));
+ $('list').innerHTML=s.map(n=>`<button class="n ${n.id===cur?.id?'on':''}" data-id="${n.id}"><b>${n.pin?'📌 ':''}${esc(n.title||'Untitled')}</b><small>${when(n.at)} · ${esc(n.body.slice(0,40))}</small></button>`).join('')||'<p class="muted" style="padding:8px">No notes found.</p>'}
+function open(n){cur=n;$('title').value=n.title;$('body').value=n.body;$('pin').textContent=n.pin?'Unpin':'Pin';list()}
+function create(){const n={id:Date.now(),title:'',body:'',at:Date.now(),pin:false};notes.push(n);store();open(n);$('title').focus()}
+$('newn').onclick=create;$('q').oninput=list;
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(notes.find(n=>n.id==b.dataset.id))};
+['title','body'].forEach(id=>$(id).addEventListener('input',()=>{if(!cur)create();cur[id]=$(id).value;cur.at=Date.now();$('saved').textContent='Saving…';clearTimeout(saveT);saveT=setTimeout(()=>{store();$('saved').textContent='Saved';list()},350)}));
+$('pin').onclick=()=>{if(!cur)return;cur.pin=!cur.pin;store();open(cur)};
+$('del').onclick=()=>{if(!cur||!confirm('Delete this note?'))return;notes=notes.filter(n=>n!==cur);store();notes.length?open(notes.sort((a,b)=>b.at-a.at)[0]):create()};
+$('dl').onclick=()=>{if(!cur)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([(cur.title?cur.title+'\n\n':'')+cur.body],{type:'text/plain'}));a.download=(cur.title||'note').replace(/[^\w\- ]+/g,'').slice(0,60)+'.txt';a.click()};
+notes.length?open(notes.sort((a,b)=>(b.pin-a.pin)||(b.at-a.at))[0]):create();</script></body></html>

@@ -1,0 +1,122 @@
+[
+ {
+  "slug": "calc",
+  "name": "Calculator",
+  "icon": "🧮",
+  "tagline": "A fast, clean calculator with history and keyboard support.",
+  "description": "Everyday calculator with brackets, percentages and a running preview of the result.\n\n- Type on your keyboard or tap the keys\n- History of your last 20 calculations (tap one to reuse it)\n- Works offline",
+  "tags": [
+   "utility",
+   "math",
+   "productivity"
+  ]
+ },
+ {
+  "slug": "convert",
+  "name": "Unit Converter",
+  "icon": "📏",
+  "tagline": "Convert length, weight, temperature, volume, speed, data and more.",
+  "description": "Instant conversions between metric and imperial units, updated as you type.\n\nCategories: length, weight, temperature, volume, area, speed, time and digital storage. Swap units with one tap, and see the value in every other unit at a glance.",
+  "tags": [
+   "utility",
+   "converter",
+   "education"
+  ]
+ },
+ {
+  "slug": "timer",
+  "name": "Timer & Stopwatch",
+  "icon": "⏱️",
+  "tagline": "Countdown timer, stopwatch with laps, and a Pomodoro focus timer.",
+  "description": "Three timers in one:\n\n- **Timer**: set minutes and seconds, or pick a preset. Plays a chime when done.\n- **Stopwatch**: start, pause and record laps.\n- **Pomodoro**: 25 minutes of focus, then a 5 minute break, on repeat.\n\nKeeps time accurately even if you switch tabs.",
+  "tags": [
+   "utility",
+   "productivity",
+   "focus"
+  ]
+ },
+ {
+  "slug": "todo",
+  "name": "To-Do List",
+  "icon": "✅",
+  "tagline": "A simple, satisfying to-do list that remembers everything.",
+  "description": "Capture tasks fast and tick them off.\n\n- Add tasks with Enter, edit with a double-click\n- Filter by all, active or done\n- Clear finished tasks in one tap\n- Saved on your device, works offline",
+  "tags": [
+   "utility",
+   "productivity",
+   "tasks"
+  ]
+ },
+ {
+  "slug": "notes",
+  "name": "Notes",
+  "icon": "📝",
+  "tagline": "Quick notes that save as you type, with search and export.",
+  "description": "A distraction-free notepad.\n\n- Notes save automatically as you type\n- Search across all notes\n- Pin important ones to the top\n- Download any note as a text file\n- Stays on your device",
+  "tags": [
+   "utility",
+   "productivity",
+   "writing"
+  ]
+ },
+ {
+  "slug": "passgen",
+  "name": "Password Generator",
+  "icon": "🔐",
+  "tagline": "Strong, random passwords and passphrases, generated on your device.",
+  "description": "Create passwords you don't have to think about.\n\n- Choose length and character types\n- Or generate an easy-to-type passphrase of random words\n- Strength meter shows roughly how long it would take to crack\n- Uses your browser's secure random generator; nothing is sent anywhere",
+  "tags": [
+   "utility",
+   "security",
+   "privacy"
+  ]
+ },
+ {
+  "slug": "qrcode",
+  "name": "QR Code Generator",
+  "icon": "🔳",
+  "tagline": "Make QR codes for links, text, Wi-Fi and contacts. Download as PNG or SVG.",
+  "description": "Turn anything into a QR code in seconds.\n\n- Links, plain text, Wi-Fi login (guests scan to join) and contact cards\n- Pick colours and size\n- Download as PNG or SVG for print\n- Generated in your browser; nothing is uploaded",
+  "tags": [
+   "utility",
+   "qr",
+   "marketing"
+  ]
+ },
+ {
+  "slug": "worldclock",
+  "name": "World Clock",
+  "icon": "🌍",
+  "tagline": "See the time in cities around the world and find a good time to meet.",
+  "description": "Keep track of time zones without the mental math.\n\n- Add any city or time zone\n- Shows day or night and how many hours ahead or behind you each place is\n- Drag the slider to see what time it will be everywhere at a chosen moment, perfect for scheduling meetings",
+  "tags": [
+   "utility",
+   "time",
+   "travel"
+  ]
+ },
+ {
+  "slug": "splitbill",
+  "name": "Tip & Bill Splitter",
+  "icon": "🧾",
+  "tagline": "Work out the tip and split the bill between friends in seconds.",
+  "description": "Settle up at the table without a calculator.\n\n- Enter the bill, pick a tip percentage and the number of people\n- See the tip, total and each person's share instantly\n- Round each share up to a whole amount if you like",
+  "tags": [
+   "utility",
+   "finance",
+   "everyday"
+  ]
+ },
+ {
+  "slug": "wordcount",
+  "name": "Word Counter",
+  "icon": "🔤",
+  "tagline": "Count words, characters and sentences, with reading time and top keywords.",
+  "description": "Paste or type your text to see live stats.\n\n- Words, characters (with and without spaces), sentences and paragraphs\n- Reading and speaking time\n- Most used keywords\n- Handy limits for tweets, meta descriptions and essays\n- Your text stays on your device",
+  "tags": [
+   "utility",
+   "writing",
+   "seo"
+  ]
+ }
+]

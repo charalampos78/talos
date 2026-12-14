@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talos — ship what your AI builds</title>
+  <meta name="description" content="Build an app with Claude, ChatGPT or any AI agent and ship it live in one step. Share it with people who build too.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><canvas id="field"></canvas></div>
+  <header class="top">
+    <a href="/" class="brand" data-link><span class="mark" aria-hidden="true"></span>Talos</a>
+    <nav class="nav">
+      <a href="/" data-link>Feed</a>
+      <a href="/explore" data-link>Explore</a>
+      <a href="/connect-ai" data-link>Connect your AI</a>
+    </nav>
+    <div class="nav-right" id="nav-right"></div>
+  </header>
+  <main id="view" class="container"></main>
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

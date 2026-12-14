@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>Canada</title>
+<rect width="128" height="128" fill="#ffe3e3"/>
+<path d="M28 130v-20q0-14 14-14h44q14 0 14 14v20z" fill="#d42a33" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 102l3 6 5-2-1 6 5 1-6 5 1 4-7-1v6h-1v-6l-7 1 1-4-6-5 5-1-1-6 5 2z" fill="#fff"/>
+<rect x="57" y="88" width="14" height="10" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="23" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="40" width="68" height="52" rx="16" fill="#e3e9f7" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="49" width="52" height="34" rx="10" fill="#0d1230"/>
+<path d="M45 65q6-8 12 0M71 65q6-8 12 0" fill="none" stroke="#5cf2ff" stroke-width="4" stroke-linecap="round"/><path d="M57 74q7 6 14 0" fill="none" stroke="#5cf2ff" stroke-width="3" stroke-linecap="round"/><path d="M16 46q48-8 96 0q-8 5-18 3H34q-10 2-18-3z" fill="#9a6b3a" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 46q-2-22 10-24l12 6 12-6q12 2 10 24z" fill="#b0804a" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 42h40" stroke="#5a3214" stroke-width="4"/></svg>

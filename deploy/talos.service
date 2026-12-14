@@ -1,0 +1,17 @@
+[Unit]
+Description=Talos platform (API, MCP, app router, deployer)
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+SupplementaryGroups=docker
+WorkingDirectory=/var/www/talos
+ExecStart=/home/ubuntu/.nvm/versions/node/v20.20.0/bin/node src/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

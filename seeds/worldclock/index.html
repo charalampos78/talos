@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Clock</title><meta name="description" content="See the time in cities around the world and find a good time to meet."><meta name="theme-color" content="#0ea5e9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+<style>:root{--bg:#f5f6fa;--card:#fff;--text:#151722;--dim:#686e84;--line:#e4e6ee;--soft:#eef0f6;--accent:#0ea5e9;--ink:#fff;--r:18px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e15;--card:#151823;--text:#eef0f7;--dim:#9298ad;--line:#252938;--soft:#1c2030}}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px}
+.top{width:100%;max-width:600px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 6px 18px -6px var(--accent)}
+h1{font-size:1.3rem;margin:0;line-height:1.2}.sub{color:var(--dim);font-size:.9rem;margin:2px 0 0}
+main{width:100%;max-width:600px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:.82rem;color:var(--dim);display:block;margin:0 0 6px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.muted{color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font-weight:500;padding:9px}.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:auto;padding-top:36px;font-size:.78rem;color:var(--dim)}footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.clk{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line)}.clk:last-child{border:0}
+.sky{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}.day{background:#fff3c4}.night{background:#1e2449}
+.time{font-size:1.7rem;font-weight:300;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}.city b{display:block}.city small{color:var(--dim)}
+.x{border:0;background:none;color:var(--dim);padding:6px}.add{position:relative;margin-bottom:14px}#sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:240px;overflow:auto}
+#sug button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none}#sug button:hover,#sug button:focus{background:var(--soft)}
+.slide{margin-top:16px}input[type=range]{padding:0;accent-color:var(--accent)}</style></head>
+<body><header class="top"><div class="logo" aria-hidden="true">🌍</div><div><h1>World Clock</h1><p class="sub">See the time in cities around the world and find a good time to meet.</p></div></header>
+<main><div class="add"><input id="q" placeholder="Add a city or time zone, e.g. Tokyo" autocomplete="off" aria-label="Add a city"><div id="sug" hidden></div></div>
+<div class="card" id="list"></div>
+<div class="card slide"><label for="off">Plan a time: <b id="offl">now</b></label><input type="range" id="off" min="-720" max="720" step="15" value="0"><div class="row" style="justify-content:flex-end;margin-top:6px"><button id="now" style="padding:6px 12px;font-size:.85rem">Back to now</button></div></div></main>
+<footer>Made with AI · shipped on <a href="https://talos.buzee.net" target="_blank" rel="noopener">Talos</a></footer>
+<script>function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+
+const $=id=>document.getElementById(id);const here=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const ZONES=(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['UTC','Europe/London','America/New_York','Asia/Tokyo']).filter(z=>z.includes('/')||z==='UTC');
+const EXTRA={'Athens':'Europe/Athens','New York':'America/New_York','San Francisco':'America/Los_Angeles','Los Angeles':'America/Los_Angeles','London':'Europe/London','Paris':'Europe/Paris','Berlin':'Europe/Berlin','Tokyo':'Asia/Tokyo','Sydney':'Australia/Sydney','Dubai':'Asia/Dubai','Mumbai':'Asia/Kolkata','Delhi':'Asia/Kolkata','Beijing':'Asia/Shanghai','Hong Kong':'Asia/Hong_Kong','Singapore':'Asia/Singapore','Toronto':'America/Toronto','Chicago':'America/Chicago','Mexico City':'America/Mexico_City','São Paulo':'America/Sao_Paulo','Johannesburg':'Africa/Johannesburg','Cairo':'Africa/Cairo','Moscow':'Europe/Moscow','Istanbul':'Europe/Istanbul','Seoul':'Asia/Seoul','Bangkok':'Asia/Bangkok','Auckland':'Pacific/Auckland','Honolulu':'Pacific/Honolulu','Denver':'America/Denver','Lagos':'Africa/Lagos','Nairobi':'Africa/Nairobi'};
+const label=z=>Object.keys(EXTRA).find(k=>EXTRA[k]===z)||z.split('/').pop().replace(/_/g,' ');
+let list=JSON.parse(localStorage.getItem('wc.list')||'null')||[...new Set([here,'Europe/London','America/New_York','Asia/Tokyo'])];
+const save=()=>localStorage.setItem('wc.list',JSON.stringify(list));
+const offMin=(z,d)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(d).reduce((a,x)=>(a[x.type]=+x.value,a),{});return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(d/6e4)*6e4)/6e4};
+function render(){const d=new Date(Date.now()+ +$('off').value*6e4);const me=offMin(here,d);
+ $('offl').textContent=+$('off').value===0?'now':d.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+' your time';
+ $('list').innerHTML=list.map(z=>{const h=+new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',hourCycle:'h23'}).format(d);const diff=(offMin(z,d)-me)/60;const day=h>=7&&h<19;
+  const rel=diff===0?'Same time as you':`${Math.abs(diff)} h ${diff>0?'ahead':'behind'}`;const date=d.toLocaleDateString([],{timeZone:z,weekday:'short',month:'short',day:'numeric'});
+  return `<div class="clk"><div class="sky ${day?'day':'night'}" aria-hidden="true">${day?'☀️':'🌙'}</div><div class="city grow"><b>${label(z)}${z===here?' <small>(you)</small>':''}</b><small>${date} · ${rel}</small></div><div class="time">${d.toLocaleTimeString([],{timeZone:z,hour:'numeric',minute:'2-digit'})}</div>${z===here?'':`<button class="x" data-rm="${z}" aria-label="Remove ${label(z)}">✕</button>`}</div>`}).join('')}
+$('q').oninput=()=>{const q=$('q').value.toLowerCase().trim();if(!q){$('sug').hidden=true;return}
+ const m=[...Object.entries(EXTRA).filter(([k])=>k.toLowerCase().includes(q)).map(([k,z])=>[k,z]),...ZONES.filter(z=>z.toLowerCase().replace(/_/g,' ').includes(q)).map(z=>[label(z)+' · '+z,z])].slice(0,8);
+ $('sug').innerHTML=m.map(([k,z])=>`<button data-z="${z}">${k}</button>`).join('')||'<p class="muted" style="padding:8px 12px;margin:0">No match</p>';$('sug').hidden=false};
+$('sug').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;if(!list.includes(b.dataset.z))list.push(b.dataset.z);save();$('q').value='';$('sug').hidden=true;render()};
+$('list').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){list=list.filter(z=>z!==b.dataset.rm);save();render()}};
+$('off').oninput=render;$('now').onclick=()=>{$('off').value=0;render()};document.addEventListener('click',e=>{if(!e.target.closest('.add'))$('sug').hidden=true});
+render();setInterval(render,1000*15);</script></body></html>

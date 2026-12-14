@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>United Kingdom</title>
+<rect width="128" height="128" fill="#ffe0e0"/>
+<path d="M28 130v-20q0-14 14-14h44q14 0 14 14v20z" fill="#d42a33" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="106" r="2.5" fill="#ffd27a"/><circle cx="64" cy="116" r="2.5" fill="#ffd27a"/><circle cx="64" cy="126" r="2.5" fill="#ffd27a"/><path d="M28 100h72" stroke="#fff" stroke-width="3"/>
+<rect x="57" y="88" width="14" height="10" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="23" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="40" width="68" height="52" rx="16" fill="#e3e9f7" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="49" width="52" height="34" rx="10" fill="#0d1230"/>
+<path d="M45 63h12M71 63h12" stroke="#5cf2ff" stroke-width="4" stroke-linecap="round"/><path d="M58 76h12" stroke="#5cf2ff" stroke-width="3" stroke-linecap="round"/><path d="M34 50q-4-44 30-44t30 44z" fill="#14161f" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 50q-2 20 6 30M94 50q2 20-6 30" stroke="#ffd27a" stroke-width="2.5" fill="none"/></svg>

@@ -1,0 +1,5 @@
+[Unit]
+Description=Renew Talos wildcard certificate (DNS-01 via GoDaddy)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/certbot renew --config-dir /etc/letsencrypt-talos --work-dir /var/lib/letsencrypt-talos --logs-dir /var/log/letsencrypt-talos --deploy-hook "systemctl reload nginx"

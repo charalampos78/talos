@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculator</title><meta name="description" content="A fast, clean calculator with history and keyboard support."><meta name="theme-color" content="#ff8a3d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
+<style>:root{--bg:#f5f6fa;--card:#fff;--text:#151722;--dim:#686e84;--line:#e4e6ee;--soft:#eef0f6;--accent:#ff8a3d;--ink:#fff;--r:18px;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e15;--card:#151823;--text:#eef0f7;--dim:#9298ad;--line:#252938;--soft:#1c2030}}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px}
+.top{width:100%;max-width:380px;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:24px;flex:none;box-shadow:0 6px 18px -6px var(--accent)}
+h1{font-size:1.3rem;margin:0;line-height:1.2}.sub{color:var(--dim);font-size:.9rem;margin:2px 0 0}
+main{width:100%;max-width:380px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:hover{background:var(--soft)}
+button.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{font-size:.82rem;color:var(--dim);display:block;margin:0 0 6px;font-weight:500}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.muted{color:var(--dim)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font-weight:500;padding:9px}.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin-top:auto;padding-top:36px;font-size:.78rem;color:var(--dim)}footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.screen{text-align:right;padding:18px 6px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:flex-end}
+.expr{font-size:2.1rem;font-weight:300;word-break:break-all;line-height:1.15}.prev{color:var(--dim);font-size:1.1rem;min-height:1.6em}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.keys button{font-size:1.3rem;padding:0;height:64px;border-radius:18px;background:var(--soft);border:0}
+.keys .op{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent);font-weight:600}
+.keys .eq{background:var(--accent);color:#fff}.keys .fn{color:var(--dim)}
+.hist{margin-top:16px}.hist h2{font-size:.85rem;color:var(--dim);font-weight:500;margin:0 0 6px;display:flex;justify-content:space-between}
+.hist button{display:block;width:100%;text-align:right;border:0;background:none;padding:6px 4px;border-radius:8px}.hist small{color:var(--dim)}</style></head>
+<body><header class="top"><div class="logo" aria-hidden="true">🧮</div><div><h1>Calculator</h1><p class="sub">A fast, clean calculator with history and keyboard support.</p></div></header>
+<main><div class="card"><div class="screen" aria-live="polite"><div class="prev" id="prev"></div><div class="expr" id="expr">0</div></div>
+<div class="keys" id="keys">
+<button class="fn" data-k="C">AC</button><button class="fn" data-k="(">(</button><button class="fn" data-k=")">)</button><button class="op" data-k="/" aria-label="divide">÷</button>
+<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="*" aria-label="multiply">×</button>
+<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="-" aria-label="minus">−</button>
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+" aria-label="plus">+</button>
+<button class="fn" data-k="%">%</button><button data-k="0">0</button><button data-k=".">.</button><button class="eq" data-k="=" aria-label="equals">=</button>
+</div></div>
+<div class="hist card" id="histc" hidden><h2>History <button id="clr" style="width:auto;padding:0 4px;font-size:.8rem">Clear</button></h2><div id="hist"></div></div></main>
+<footer>Made with AI · shipped on <a href="https://talos.buzee.net" target="_blank" rel="noopener">Talos</a></footer>
+<script>function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+
+let expr='';const $=id=>document.getElementById(id);
+let hist=JSON.parse(localStorage.getItem('calc.hist')||'[]');
+const show={'*':'×','/':'÷','-':'−'};
+function tokenize(s){const t=[];let i=0;while(i<s.length){const c=s[i];if(/[\d.]/.test(c)){let n='';while(i<s.length&&/[\d.]/.test(s[i]))n+=s[i++];if((n.match(/\./g)||[]).length>1)throw 0;t.push(+n);continue}if('+-*/()%'.includes(c)){t.push(c);i++;continue}throw 0}return t}
+function evaluate(s){const t=tokenize(s);let p=0;
+ const peek=()=>t[p],next=()=>t[p++];
+ function primary(){let v,x=next();if(x==='-')return -primary();if(x==='+')return primary();if(x==='('){v=sum();if(next()!==')')throw 0}else if(typeof x==='number')v=x;else throw 0;while(peek()==='%'){next();v/=100}return v}
+ function prod(){let v=primary();while(peek()==='*'||peek()==='/'){const o=next(),r=primary();v=o==='*'?v*r:v/r}return v}
+ function sum(){let v=prod();while(peek()==='+'||peek()==='-'){const o=next(),r=prod();v=o==='+'?v+r:v-r}return v}
+ const v=sum();if(p<t.length)throw 0;return v}
+const fmt=v=>!isFinite(v)?'Not a number':(Math.abs(v)>=1e15||(Math.abs(v)<1e-9&&v!==0))?v.toExponential(8).replace(/\.?0+e/,'e'):String(+v.toPrecision(12));
+function closeParens(s){const o=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;return s+')'.repeat(Math.max(0,o))}
+function render(){$('expr').textContent=expr?expr.replace(/[*/-]/g,c=>show[c]):'0';let pv='';if(/[+\-*/%(]/.test(expr.slice(1))){try{pv='= '+fmt(evaluate(closeParens(expr)))}catch{}}$('prev').textContent=pv;
+ $('histc').hidden=!hist.length;$('hist').innerHTML=hist.map((h,i)=>`<button data-h="${i}"><small>${h.e.replace(/[*/-]/g,c=>show[c])} =</small><br>${h.r}</button>`).join('')}
+function press(k){if(k==='C'){expr='';}else if(k==='Backspace'){expr=expr.slice(0,-1)}else if(k==='='){if(!expr)return;try{const r=fmt(evaluate(closeParens(expr)));hist.unshift({e:closeParens(expr),r});hist=hist.slice(0,20);localStorage.setItem('calc.hist',JSON.stringify(hist));expr=r==='Not a number'?'':r}catch{toast('That expression is incomplete')}}
+ else{if('+*/%'.includes(k)&&/[+\-*/]$/.test(expr))expr=expr.slice(0,-1);expr+=k}render()}
+$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+$('hist').onclick=e=>{const b=e.target.closest('[data-h]');if(b){expr=hist[b.dataset.h].r;render()}};
+$('clr').onclick=()=>{hist=[];localStorage.removeItem('calc.hist');render()};
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey)return;let k=e.key;if(k==='Enter')k='=';if(k==='Escape')k='C';if(k==='x')k='*';if(/^[\d.+\-*/()%=]$/.test(k)||k==='C'||k==='Backspace'){e.preventDefault();press(k)}});
+render();</script></body></html>

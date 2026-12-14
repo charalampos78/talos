@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><title>Cowboy</title>
+<rect width="128" height="128" fill="#ffe0a8"/>
+<path d="M28 130v-20q0-14 14-14h44q14 0 14 14v20z" fill="#5a7bd1" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 96h40l-20 18z" fill="#e5484d" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="56" cy="102" r="1.5" fill="#fff"/><circle cx="70" cy="102" r="1.5" fill="#fff"/>
+<rect x="57" y="88" width="14" height="10" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="23" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="57" width="9" height="18" rx="3" fill="#aab4cc" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="40" width="68" height="52" rx="16" fill="#e3e9f7" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="49" width="52" height="34" rx="10" fill="#0d1230"/>
+<path d="M45 63h12M71 63h12" stroke="#5cf2ff" stroke-width="4" stroke-linecap="round"/><path d="M57 76q8 2 13-3" fill="none" stroke="#5cf2ff" stroke-width="3" stroke-linecap="round"/><path d="M14 44q8 10 50 6q42 4 50-6q-8 4-24 2q2-22-10-24q-8 4-16 0q-12 2-10 24q-16 2-24-2z" fill="#9a5b2b" stroke="#1b1f3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 44q18 4 36 0" stroke="#5a3214" stroke-width="4"/></svg>
