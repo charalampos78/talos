@@ -20,7 +20,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.void } }}>
         <Stack.Screen name="index" />
         {/* Mini apps slide up like a sheet and own the whole screen. */}
-        <Stack.Screen name="a/[slug]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="a/[slug]" options={{ animation: 'slide_from_right', gestureEnabled: true }} />
       </Stack>
     </SafeAreaProvider>
   );
