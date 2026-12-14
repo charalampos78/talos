@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "net.buzee.talos",
@@ -13,12 +13,13 @@
         "NSCameraUsageDescription": "Talos apps can use the camera when you allow it, for example to record a swim in SwimAi.",
         "NSMicrophoneUsageDescription": "Talos apps can record sound with video when you allow it.",
         "NSLocationWhenInUseUsageDescription": "Talos apps can use your location while you use them, when you allow it.",
-        "NSPhotoLibraryUsageDescription": "Talos apps can upload photos and videos you choose."
+        "NSPhotoLibraryUsageDescription": "Talos apps can upload photos and videos you choose.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#04050A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,7 +38,17 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#04050A"
+        }
+      ]
     ],
     "scheme": "talos",
     "experiments": {
@@ -58,7 +69,8 @@
       "url": "https://u.expo.dev/3beb2c9c-e3e5-47ba-a721-6b90f0807ba5"
     },
     "runtimeVersion": {
-      "policy": "sdkVersion"
-    }
+      "policy": "appVersion"
+    },
+    "backgroundColor": "#04050A"
   }
 }

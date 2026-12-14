@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType, type RefAttributes } from 'react';
-import { BackHandler, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+
+const MARK = require('../../../assets/mark.png');
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation, type WebViewProps } from 'react-native-webview';
@@ -9,6 +11,7 @@ import { WebView, type WebViewNavigation, type WebViewProps } from 'react-native
 type WebViewRef = WebView<{}>;
 const Web = WebView as unknown as ComponentType<WebViewProps & RefAttributes<WebViewRef>>;
 import { appUrl, fetchApp, isTalosUrl, type TalosApp } from '../../lib/talos';
+import { colors, fonts, radius } from '../../lib/theme';
 
 // Lets a mini app tell it is running inside the Talos phone app (navigator.userAgent contains "TalosApp/").
 const USER_AGENT_SUFFIX = 'TalosApp/0.1';
@@ -56,7 +59,10 @@ export default function MiniApp() {
         <Pressable onPress={close} hitSlop={12} style={s.barBtn} accessibilityLabel="Close app">
           <Text style={s.barIcon}>✕</Text>
         </Pressable>
-        <Text style={s.barTitle} numberOfLines={1}>{app ? `${app.icon ?? ''} ${app.name}`.trim() : slug}</Text>
+        <View style={s.barTitleBox}>
+          <Image source={MARK} style={s.barMark} />
+          <Text style={s.barTitle} numberOfLines={1}>{app?.name ?? (url ? 'Device check' : slug)}</Text>
+        </View>
         <Pressable onPress={reload} hitSlop={12} style={s.barBtn} accessibilityLabel="Reload">
           <Text style={s.barIcon}>↻</Text>
         </Pressable>
@@ -116,16 +122,18 @@ export default function MiniApp() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
-  bar: { height: 44, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ddd' },
-  barBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  barIcon: { fontSize: 20, color: '#111' },
-  barTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '600', color: '#111' },
-  progress: { height: 2, backgroundColor: '#2f6fed' },
-  web: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.void },
+  bar: { height: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, marginHorizontal: 8, marginBottom: 6, borderRadius: radius.pill, backgroundColor: colors.bar, borderWidth: 1, borderColor: colors.edge },
+  barBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  barIcon: { fontSize: 19, color: colors.text },
+  barTitleBox: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  barMark: { width: 20, height: 20 },
+  barTitle: { flexShrink: 1, fontFamily: fonts.display, fontSize: 13, letterSpacing: 0.6, color: colors.text },
+  progress: { height: 2, marginHorizontal: 24, borderRadius: 1, backgroundColor: colors.violet, shadowColor: colors.cyan, shadowOpacity: 0.9, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  web: { flex: 1, backgroundColor: colors.void },
   failed: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  failedTitle: { fontSize: 18, fontWeight: '700', color: '#111' },
-  failedText: { fontSize: 14, color: '#666', marginTop: 6, textAlign: 'center' },
-  retry: { marginTop: 16, backgroundColor: '#111', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 999 },
-  retryText: { color: '#fff', fontWeight: '700' },
+  failedTitle: { fontFamily: fonts.display, fontSize: 17, color: colors.text, textAlign: 'center' },
+  failedText: { fontFamily: fonts.sans, fontSize: 14, color: colors.dim, marginTop: 8, textAlign: 'center' },
+  retry: { marginTop: 20, backgroundColor: '#F4F6FF', paddingHorizontal: 24, paddingVertical: 12, borderRadius: radius.pill, shadowColor: colors.violet, shadowOpacity: 0.55, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
+  retryText: { fontFamily: fonts.sansSemi, color: colors.primaryText },
 });
