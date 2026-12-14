@@ -13,6 +13,7 @@ const PRESETS = new Set(JSON.parse(fs.readFileSync(new URL('../../public/avatars
 export const presetUrl = (id) => `${config.platformUrl}/avatars/${id}.svg`;
 const randomPreset = () => { const a = [...PRESETS]; return a[Math.floor(Math.random() * a.length)]; };
 import { remove as removeUpload, fileUrl } from '../services/storage.js';
+import passkeys from './passkeys.js';
 
 const r = express.Router();
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -37,6 +38,8 @@ r.post('/auth/login', h(async (req, res) => {
   setSessionCookie(res, await issueToken(u.id, 'session', { ttlSeconds: 30 * 86400 }));
   res.json({ user: social.publicUser(u) });
 }));
+
+r.use('/auth', passkeys);
 
 r.post('/auth/logout', h(async (req, res) => {
   const c = req.cookies?.[SESSION_COOKIE];

@@ -15,7 +15,10 @@
         "NSLocationWhenInUseUsageDescription": "Talos apps can use your location while you use them, when you allow it.",
         "NSPhotoLibraryUsageDescription": "Talos apps can upload photos and videos you choose.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": [
+        "webcredentials:talos.buzee.net"
+      ]
     },
     "android": {
       "adaptiveIcon": {

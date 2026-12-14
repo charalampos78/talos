@@ -52,6 +52,8 @@ platform.use(connectRouter);
 platform.use(files);
 platform.use('/api/app-storage', appStorage);
 platform.use('/api', express.json({ limit: '60mb' }), api);
+// Lets the Talos iPhone app (team 8DWTWF6SJK) use talos.buzee.net passkeys in its web view.
+platform.get('/.well-known/apple-app-site-association', (_req, res) => res.type('application/json').json({ webcredentials: { apps: ['8DWTWF6SJK.net.buzee.talos'] } }));
 platform.get('/healthz', (_req, res) => res.json({ ok: true }));
 platform.use(express.static(new URL('../public', import.meta.url).pathname, { index: false, maxAge: 0, etag: true }));
 // SPA routes

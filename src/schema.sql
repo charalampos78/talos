@@ -200,3 +200,22 @@ ALTER TABLE deployments ADD COLUMN IF NOT EXISTS source TEXT;
 ALTER TABLE deployments ADD COLUMN IF NOT EXISTS manifest JSONB;   -- { path: sha1 }
 ALTER TABLE deployments ADD COLUMN IF NOT EXISTS changes JSONB;    -- { base, added[], modified[], removed[], total }
 ALTER TABLE upload_tokens ADD COLUMN IF NOT EXISTS message TEXT;
+
+-- Passkeys (Face ID / Touch ID / security keys) for passwordless sign-in.
+CREATE TABLE IF NOT EXISTS passkeys (
+  id TEXT PRIMARY KEY,                -- credential id, base64url
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  public_key BYTEA NOT NULL,
+  counter BIGINT NOT NULL DEFAULT 0,
+  transports TEXT[],
+  name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_used_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS passkeys_user ON passkeys(user_id);
+CREATE TABLE IF NOT EXISTS webauthn_challenges (
+  id TEXT PRIMARY KEY,
+  challenge TEXT NOT NULL,
+  user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TIMESTAMPTZ NOT NULL
+);
